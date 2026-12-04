@@ -23,4 +23,13 @@ const updateGameState = (world) => {
   return { isGameRunning, hasPlayerWon };
 };
 
-module.exports = { updateGameState, };
+const showRestartScreen = (gameState) => {
+  const msg = gameState.hasPlayerWon ? "You've saved our base" : "Opps! You've failed to save our base";
+  const restartMsg = "Press 'r' to restart";
+
+  r.DrawRectangle(200, 350, 400, 300, { r: 180, g: 130, b: 136, a: 180 });
+  r.DrawText(msg, 210, 450, 20, r.RAYWHITE);
+  r.DrawText(restartMsg, 320, 500, 15, r.WHITE);
+};
+
+module.exports = { updateGameState, showRestartScreen };

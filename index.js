@@ -1,6 +1,6 @@
 const r = require("raylib");
 
-const { updateGameState } = require("./src/game");
+const game = require("./src/game");
 const { checkCollisions } = require("./src/collision");
 const inv = require("./src/invader");
 const ship = require("./src/spaceship");
@@ -67,8 +67,20 @@ const setup = () => {
   return world;
 };
 
+const resetGameState = (world) => {
+  world.spaceship = ship.init(world.screen);
+  world.invaders = inv.init(world.screen);
+  world.gameState.isGameRunning = true;
+  world.gameState.hasPlayerWon = false;
+  world.bullets = [];
+};
+
 const update = (world) => {
   const dt = r.GetFrameTime();
+
+  if ((!world.gameState.isGameRunning || world.gameState.hasPlayerWon) && r.IsKeyPressed(r.KEY_R)) {
+    resetGameState(world);
+  }
 
   if (!world.gameState.isGameRunning) { return; }
 
@@ -82,7 +94,7 @@ const update = (world) => {
 
   checkCollisions(world.bullets, world.invaders);
 
-  world.gameState = updateGameState(world);
+  world.gameState = game.updateGameState(world);
 };
 
 const draw = (world) => {
@@ -95,6 +107,10 @@ const draw = (world) => {
   bullet.draw(world.bullets);
   ship.draw(world.spaceship, world.textures.spaceship);
   inv.draw(world.invaders, world.textures.invader);
+
+  if (!world.gameState.isGameRunning || world.gameState.hasPlayerWon) {
+    game.showRestartScreen(world.gameState);
+  }
 
   r.EndDrawing();
 };
