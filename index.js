@@ -2,7 +2,7 @@ const r = require("raylib");
 
 const { createInvaders, updateInvaders } = require("./src/invader");
 const { addBullet, drawBullets, updateBullets } = require("./src/bullet");
-const { checkCollisions } = require("./src/collision");
+const { checkCollisions, checkCollisionRecs } = require("./src/collision");
 
 const isRunning = () => !r.WindowShouldClose();
 
@@ -81,7 +81,20 @@ const initWorld = () => {
   const bulletsConfig = initBullets();
   const bullets = [];
 
-  return { screen, spaceship, invaders, gapWithinInvaders, bulletsConfig, bullets };
+  const gameState = {
+    isGameRunning: true,
+    hasPlayerWon: false,
+  };
+
+  return {
+    screen,
+    spaceship,
+    invaders,
+    gapWithinInvaders,
+    bulletsConfig,
+    bullets,
+    gameState,
+  };
 };
 
 const initScreen = (screen) => {
@@ -95,6 +108,20 @@ const setup = () => {
   initScreen(world.screen);
 
   return world;
+};
+
+const isGameOver = (world) => {
+  const { invaders, spaceship } = world;
+
+  const hasAnyInvaderPastScreen = invaders.some(invader => {
+    return (invader.shape.y + invader.shape.height) > r.GetScreenHeight();
+  });
+
+  const hasAnyInvaderHitSpaceship = invaders.some(invader => {
+    return checkCollisionRecs(spaceship.shape, invader.shape);
+  });
+
+  return hasAnyInvaderPastScreen || hasAnyInvaderHitSpaceship;
 };
 
 const updateSpaceship = (spaceship, screen, dt) => {
@@ -113,6 +140,9 @@ const updateSpaceship = (spaceship, screen, dt) => {
 
 const update = (world) => {
   const dt = r.GetFrameTime();
+
+  if (!world.gameState.isGameRunning) { return; }
+
   updateSpaceship(world.spaceship, world.screen, dt);
   updateInvaders(world.invaders, world.gapWithinInvaders, dt);
 
@@ -122,6 +152,8 @@ const update = (world) => {
   updateBullets(world.bullets, dt);
 
   checkCollisions(world.bullets, world.invaders);
+
+  world.gameState.isGameRunning = !isGameOver(world);
 };
 
 const drawObject = (object) => {

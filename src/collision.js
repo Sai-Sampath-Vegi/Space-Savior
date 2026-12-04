@@ -27,5 +27,6 @@ const checkCollisions = (bullets, invaders) => {
 };
 
 module.exports = {
-  checkCollisions
+  checkCollisionRecs,
+  checkCollisions,
 };
