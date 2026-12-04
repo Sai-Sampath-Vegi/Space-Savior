@@ -8,7 +8,12 @@ const bullet = require("./src/bullet");
 
 const isRunning = () => !r.WindowShouldClose();
 
-const teardown = () => { r.CloseWindow(); };
+const teardown = (world) => {
+  r.UnloadTexture(world.textures.background);
+  r.UnloadTexture(world.textures.spaceship);
+  r.UnloadTexture(world.textures.invader);
+  r.CloseWindow();
+};
 
 const initWorld = () => {
   const screen = {
@@ -21,10 +26,12 @@ const initWorld = () => {
   const spaceship = ship.init(screen);
 
   const invaders = inv.init(screen);
-  const gapWithinInvaders = 550;
+  const gapWithinInvaders = 450;
 
   const bulletsConfig = bullet.init();
   const bullets = [];
+
+  const textures = {};
 
   const gameState = {
     isGameRunning: true,
@@ -38,6 +45,7 @@ const initWorld = () => {
     gapWithinInvaders,
     bulletsConfig,
     bullets,
+    textures,
     gameState,
   };
 };
@@ -51,6 +59,10 @@ const initScreen = (screen) => {
 const setup = () => {
   const world = initWorld();
   initScreen(world.screen);
+
+  world.textures.background = r.LoadTexture("assets/backgroud.png");
+  world.textures.spaceship = r.LoadTexture("assets/spaceship.png");
+  world.textures.invader = r.LoadTexture("assets/invader.png");
 
   return world;
 };
@@ -73,18 +85,16 @@ const update = (world) => {
   world.gameState = updateGameState(world);
 };
 
-const drawObject = (object) => {
-  const { shape, color } = object;
-  r.DrawRectangleRec(shape, color);
-};
-
 const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
+  r.DrawTexture(world.textures.background, 0, 0, r.WHITE);
+
+  r.DrawRectangle(0, 0, world.screen.WIDTH, world.screen.HEIGHT, { r: 0, g: 0, b: 0, a: 180 });
 
   bullet.draw(world.bullets);
-  drawObject(world.spaceship);
-  world.invaders.forEach(drawObject);
+  ship.draw(world.spaceship, world.textures.spaceship);
+  inv.draw(world.invaders, world.textures.invader);
 
   r.EndDrawing();
 };

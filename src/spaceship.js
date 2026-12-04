@@ -32,4 +32,8 @@ const update = (spaceship, screen, dt) => {
   }
 };
 
-module.exports = { init, update, };
+const draw = (spaceship, texture) => {
+  r.DrawTexture(texture, spaceship.shape.x, spaceship.shape.y, r.WHITE);
+};
+
+module.exports = { init, update, draw };

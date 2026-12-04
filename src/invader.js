@@ -18,7 +18,7 @@ const init = (screen) => {
     height: 54,
     gap: 10,
     color: r.GREEN,
-    initialVelocity: { x: 0, y: 240 }
+    initialVelocity: { x: 0, y: 280 }
   };
 
   const invaderCount = 20;
@@ -119,4 +119,13 @@ const update = (invaders, gapWithinInvaders, dt) => {
   removeInvaders(invaders);
 };
 
-module.exports = { init, create, update, };
+const draw = (invaders, texture) => {
+  invaders.forEach(invader => {
+    r.DrawTexture(
+      texture,
+      invader.shape.x, invader.shape.y, r.WHITE
+    );
+  });
+};
+
+module.exports = { init, create, update, draw };
