@@ -1,5 +1,16 @@
 const r = require("raylib");
 
+const init = () => ({
+  shape: {
+    width: 5,
+    height: 20,
+    roundness: 50,
+    segments: 8,
+  },
+  color: r.WHITE,
+  velocity: { x: 0, y: 360 },
+});
+
 const createBullet = (config, spaceship) => {
   const { shape: spaceshipShape } = spaceship;
   const x = spaceshipShape.x + spaceshipShape.width / 2;
@@ -32,7 +43,7 @@ const removeBullets = (bullets) => {
   }
 };
 
-const updateBullets = (bullets, dt) => {
+const update = (bullets, dt) => {
   moveBullets(bullets, dt);
   removeBullets(bullets);
 };
@@ -48,12 +59,8 @@ const drawBullet = (bullet) => {
   r.DrawRectangleRounded(shape, bulletShape.roundness, bulletShape.segments, bullet.color);
 };
 
-const drawBullets = (bullets) => {
+const draw = (bullets) => {
   bullets.forEach(drawBullet);
 };
 
-module.exports = {
-  addBullet,
-  updateBullets,
-  drawBullets,
-};
+module.exports = { init, addBullet, update, draw, };

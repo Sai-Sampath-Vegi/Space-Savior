@@ -1,5 +1,33 @@
 const r = require("raylib");
 
+const init = (screen) => {
+  const positionScale = { x: 0.1, y: 0.05 };
+  const sizeScale = { width: 0.8, height: 0.4 };
+
+  const invaderRange = {
+    start: {
+      x: screen.WIDTH * positionScale.x,
+      y: screen.HEIGHT * positionScale.y
+    },
+    width: screen.WIDTH * sizeScale.width,
+    height: screen.HEIGHT * sizeScale.height,
+  };
+
+  const invaderConfig = {
+    width: 54,
+    height: 54,
+    gap: 10,
+    color: r.GREEN,
+    initialVelocity: { x: 0, y: 240 }
+  };
+
+  const invaderCount = 20;
+
+  const invaders = create(invaderRange, invaderConfig, invaderCount);
+
+  return invaders;
+};
+
 const createInvader = (start, config, index) => {
   const x = start.x + (config.width + config.gap) * index.col;
   const y = start.y + (config.height + config.gap) * index.row;
@@ -18,7 +46,7 @@ const createInvader = (start, config, index) => {
   };
 };
 
-const createInvaders = (range, config, count) => {
+const create = (range, config, count) => {
   const invaders = [];
   const colsCount = Math.trunc(range.width / (config.width + config.gap));
   const rowsCount = Math.trunc(count / colsCount);
@@ -45,7 +73,7 @@ const moveInvaders = (invaders, dt) => {
   });
 };
 
-const updateInvaderState = (invader) => {
+const updatetate = (invader) => {
   invader.velocity = { ...invader.initialVelocity };
   invader.isMoving = true;
 };
@@ -72,7 +100,7 @@ const removeInvaders = (invaders) => {
   }
 };
 
-const updateInvaders = (invaders, gapWithinInvaders, dt) => {
+const update = (invaders, gapWithinInvaders, dt) => {
   const movingInvaders = invaders.filter(invader => invader.isMoving);
 
   if (movingInvaders.length > 0) {
@@ -80,18 +108,15 @@ const updateInvaders = (invaders, gapWithinInvaders, dt) => {
 
     if (nearestInvader.shape.y > gapWithinInvaders) {
       const randomInvader = pickRandomInvader(invaders);
-      updateInvaderState(randomInvader);
+      updatetate(randomInvader);
     }
   } else {
     const randomInvader = pickRandomInvader(invaders);
-    if (randomInvader) { updateInvaderState(randomInvader); }
+    if (randomInvader) { updatetate(randomInvader); }
   }
 
   moveInvaders(invaders, dt);
   removeInvaders(invaders);
 };
 
-module.exports = {
-  createInvaders,
-  updateInvaders,
-};
+module.exports = { init, create, update, };
