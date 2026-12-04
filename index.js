@@ -12,7 +12,19 @@ const initWorld = () => {
     FPS: 120,
   };
 
-  return { screen };
+  const spaceshipWidth = 100;
+  const spaceship = {
+    shape: {
+      x: screen.WIDTH / 2 - spaceshipWidth / 2,
+      y: screen.HEIGHT * 0.8,
+      width: spaceshipWidth,
+      height: 100,
+    },
+    color: r.BROWN,
+    velocity: { x: 0, y: 0 },
+  };
+
+  return { screen, spaceship };
 };
 
 const initScreen = screen => {
@@ -31,9 +43,16 @@ const setup = () => {
 
 const update = world => { };
 
+const drawSpaceship = spaceship => {
+  const { shape, color } = spaceship;
+  r.DrawRectangleRec(shape, color);
+};
+
 const draw = world => {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
+
+  drawSpaceship(world.spaceship);
 
   r.EndDrawing();
 };
