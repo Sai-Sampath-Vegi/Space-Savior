@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { createInvaders } = require("./src/invader");
+const { createInvaders, updateInvaders } = require("./src/invader");
 
 const isRunning = () => !r.WindowShouldClose();
 
@@ -17,7 +17,7 @@ const initSpaceship = (screen) => {
       height: 100,
     },
     color: r.BROWN,
-    velocity: { x: 360, y: 0 },
+    velocity: { x: 420, y: 0 },
   };
 
   return spaceship;
@@ -41,7 +41,7 @@ const initInvaders = (screen) => {
     height: 54,
     gap: 10,
     color: r.GREEN,
-    velocity: { x: 0, y: 0 }
+    initialVelocity: { x: 0, y: 240 }
   };
 
   const invaderCount = 20;
@@ -62,8 +62,9 @@ const initWorld = () => {
   const spaceship = initSpaceship(screen);
 
   const invaders = initInvaders(screen);
+  const gapWithinInvaders = 550;
 
-  return { screen, spaceship, invaders };
+  return { screen, spaceship, invaders, gapWithinInvaders };
 };
 
 const initScreen = (screen) => {
@@ -97,6 +98,7 @@ const updateSpaceship = (spaceship, screen, dt) => {
 const update = (world) => {
   const dt = r.GetFrameTime();
   updateSpaceship(world.spaceship, world.screen, dt);
+  updateInvaders(world.invaders, world.gapWithinInvaders, dt);
 };
 
 const drawObject = (object) => {
