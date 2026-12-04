@@ -16,12 +16,12 @@ const initWorld = () => {
   const spaceship = {
     shape: {
       x: screen.WIDTH / 2 - spaceshipWidth / 2,
-      y: screen.HEIGHT * 0.8,
+      y: screen.HEIGHT * 0.85,
       width: spaceshipWidth,
       height: 100,
     },
     color: r.BROWN,
-    velocity: { x: 0, y: 0 },
+    velocity: { x: 360, y: 0 },
   };
 
   return { screen, spaceship };
@@ -41,7 +41,24 @@ const setup = () => {
   return world;
 };
 
-const update = world => { };
+const updateSpaceship = (spaceship, screen, dt) => {
+  const { shape, velocity } = spaceship;
+  const minX = screen.WIDTH * 0.1 - shape.width / 2;
+  const maxX = screen.WIDTH * 0.9 - shape.width / 2;
+
+  if (r.IsKeyDown(r.KEY_A) && (shape.x >= minX)) {
+    shape.x -= velocity.x * dt;
+  }
+
+  if (r.IsKeyDown(r.KEY_D) && (shape.x <= maxX)) {
+    shape.x += velocity.x * dt;
+  }
+};
+
+const update = world => {
+  const dt = r.GetFrameTime();
+  updateSpaceship(world.spaceship, world.screen, dt);
+};
 
 const drawSpaceship = spaceship => {
   const { shape, color } = spaceship;
