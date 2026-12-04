@@ -124,6 +124,8 @@ const isGameOver = (world) => {
   return hasAnyInvaderPastScreen || hasAnyInvaderHitSpaceship;
 };
 
+const hasPlayerWon = (world) => world.invaders.length === 0;
+
 const updateSpaceship = (spaceship, screen, dt) => {
   const { shape, velocity } = spaceship;
   const minX = screen.WIDTH * 0.1 - shape.width / 2;
@@ -154,6 +156,7 @@ const update = (world) => {
   checkCollisions(world.bullets, world.invaders);
 
   world.gameState.isGameRunning = !isGameOver(world);
+  world.gameState.hasPlayerWon = hasPlayerWon(world);
 };
 
 const drawObject = (object) => {
