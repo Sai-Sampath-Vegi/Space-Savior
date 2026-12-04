@@ -1,5 +1,6 @@
 const r = require("raylib");
 const { createInvaders, updateInvaders } = require("./src/invader");
+const { addBullet, drawBullets, updateBullets } = require("./src/bullet");
 
 const isRunning = () => !r.WindowShouldClose();
 
@@ -51,6 +52,17 @@ const initInvaders = (screen) => {
   return invaders;
 };
 
+const initBullets = () => ({
+  shape: {
+    width: 5,
+    height: 20,
+    roundness: 50,
+    segments: 8,
+  },
+  color: r.WHITE,
+  velocity: { x: 0, y: 360 },
+});
+
 const initWorld = () => {
   const screen = {
     WIDTH: 800,
@@ -64,7 +76,10 @@ const initWorld = () => {
   const invaders = initInvaders(screen);
   const gapWithinInvaders = 550;
 
-  return { screen, spaceship, invaders, gapWithinInvaders };
+  const bulletsConfig = initBullets();
+  const bullets = [];
+
+  return { screen, spaceship, invaders, gapWithinInvaders, bulletsConfig, bullets };
 };
 
 const initScreen = (screen) => {
@@ -75,7 +90,6 @@ const initScreen = (screen) => {
 
 const setup = () => {
   const world = initWorld();
-
   initScreen(world.screen);
 
   return world;
@@ -99,6 +113,11 @@ const update = (world) => {
   const dt = r.GetFrameTime();
   updateSpaceship(world.spaceship, world.screen, dt);
   updateInvaders(world.invaders, world.gapWithinInvaders, dt);
+
+  if (r.IsKeyPressed(r.KEY_SPACE)) {
+    addBullet(world.bullets, world.bulletsConfig, world.spaceship);
+  }
+  updateBullets(world.bullets, dt);
 };
 
 const drawObject = (object) => {
@@ -110,6 +129,7 @@ const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
+  drawBullets(world.bullets);
   drawObject(world.spaceship);
   world.invaders.forEach(drawObject);
 
