@@ -1,6 +1,8 @@
 const r = require("raylib");
+
 const { createInvaders, updateInvaders } = require("./src/invader");
 const { addBullet, drawBullets, updateBullets } = require("./src/bullet");
+const { checkCollisions } = require("./src/collision");
 
 const isRunning = () => !r.WindowShouldClose();
 
@@ -118,6 +120,8 @@ const update = (world) => {
     addBullet(world.bullets, world.bulletsConfig, world.spaceship);
   }
   updateBullets(world.bullets, dt);
+
+  checkCollisions(world.bullets, world.invaders);
 };
 
 const drawObject = (object) => {
