@@ -1,8 +1,55 @@
 const r = require("raylib");
+const { createInvaders } = require("./src/invader");
 
 const isRunning = () => !r.WindowShouldClose();
 
 const teardown = () => { r.CloseWindow(); };
+
+const initSpaceship = (screen) => {
+  const positionScale = { x: 0.5, y: 0.85 };
+
+  const spaceshipWidth = 100;
+  const spaceship = {
+    shape: {
+      x: screen.WIDTH * positionScale.x - spaceshipWidth * positionScale.x,
+      y: screen.HEIGHT * positionScale.y,
+      width: spaceshipWidth,
+      height: 100,
+    },
+    color: r.BROWN,
+    velocity: { x: 360, y: 0 },
+  };
+
+  return spaceship;
+};
+
+const initInvaders = (screen) => {
+  const positionScale = { x: 0.1, y: 0.05 };
+  const sizeScale = { width: 0.8, height: 0.4 };
+
+  const invaderRange = {
+    start: {
+      x: screen.WIDTH * positionScale.x,
+      y: screen.HEIGHT * positionScale.y
+    },
+    width: screen.WIDTH * sizeScale.width,
+    height: screen.HEIGHT * sizeScale.height,
+  };
+
+  const invaderConfig = {
+    width: 54,
+    height: 54,
+    gap: 10,
+    color: r.GREEN,
+    velocity: { x: 0, y: 0 }
+  };
+
+  const invaderCount = 20;
+
+  const invaders = createInvaders(invaderRange, invaderConfig, invaderCount);
+
+  return invaders;
+};
 
 const initWorld = () => {
   const screen = {
@@ -12,22 +59,14 @@ const initWorld = () => {
     FPS: 120,
   };
 
-  const spaceshipWidth = 100;
-  const spaceship = {
-    shape: {
-      x: screen.WIDTH / 2 - spaceshipWidth / 2,
-      y: screen.HEIGHT * 0.85,
-      width: spaceshipWidth,
-      height: 100,
-    },
-    color: r.BROWN,
-    velocity: { x: 360, y: 0 },
-  };
+  const spaceship = initSpaceship(screen);
 
-  return { screen, spaceship };
+  const invaders = initInvaders(screen);
+
+  return { screen, spaceship, invaders };
 };
 
-const initScreen = screen => {
+const initScreen = (screen) => {
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(screen.WIDTH, screen.HEIGHT, screen.TITLE);
   r.SetTargetFPS(screen.FPS);
@@ -55,21 +94,22 @@ const updateSpaceship = (spaceship, screen, dt) => {
   }
 };
 
-const update = world => {
+const update = (world) => {
   const dt = r.GetFrameTime();
   updateSpaceship(world.spaceship, world.screen, dt);
 };
 
-const drawSpaceship = spaceship => {
-  const { shape, color } = spaceship;
+const drawObject = (object) => {
+  const { shape, color } = object;
   r.DrawRectangleRec(shape, color);
 };
 
-const draw = world => {
+const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
-  drawSpaceship(world.spaceship);
+  drawObject(world.spaceship);
+  world.invaders.forEach(drawObject);
 
   r.EndDrawing();
 };
